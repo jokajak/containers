@@ -1,3 +1,5 @@
----
-name: opencode
+name: "opencode"
 version: "2.4.5"
+smoke:
+  - "opencode"
+  - "--version"
