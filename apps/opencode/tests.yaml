@@ -1,0 +1,17 @@
+schemaVersion: "2.0.0"
+commandTests:
+  - name: GitHub CLI installed
+    command: gh
+    args: ["--version"]
+    exitCode: 0
+  - name: Git credential helper configured
+    command: git
+    args: ["config", "--system", "--get-all", "credential.https://github.com.helper"]
+    expectedOutput: ["gh auth git-credential"]
+    exitCode: 0
+  - name: OpenCode installed
+    command: opencode
+    args: ["--version"]
+    exitCode: 0
+metadataTest:
+  user: "1000:1000"
