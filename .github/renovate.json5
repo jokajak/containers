@@ -1,66 +1,68 @@
 {
-  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "config:recommended",
-    "docker:enableMajor",
-    ":disableRateLimiting",
-    ":semanticCommits"
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  extends: [
+    'config:recommended',
+    'docker:enableMajor',
+    ':disableRateLimiting',
+    ':semanticCommits',
   ],
-  "dependencyDashboardTitle": "Renovate Dashboard 🤖",
-  "suppressNotifications": [
-    "prIgnoreNotification"
+  dependencyDashboard: {
+    title: 'Renovate Dashboard 🤖',
+  },
+  suppressNotifications: [
+    'prIgnoreNotification',
   ],
-  "commitBodyTable": true,
-  "configMigration": true,
-  "minimumReleaseAge": "3 days",
-  "minimumReleaseAgeBehaviour": "timestamp-optional",
-  "internalChecksFilter": "strict",
-  "automerge": false,
-  "automergeType": "pr",
-  "platformAutomerge": false,
-  "ignoreTests": false,
-  "packageRules": [
+  commitBodyTable: true,
+  configMigration: true,
+  minimumReleaseAge: '3 days',
+  minimumReleaseAgeBehaviour: 'timestamp-optional',
+  internalChecksFilter: 'strict',
+  automerge: false,
+  automergeType: 'pr',
+  platformAutomerge: false,
+  ignoreTests: false,
+  packageRules: [
     {
-      "description": "Automerge low-risk stable patch updates and digest refreshes after passing checks",
-      "matchUpdateTypes": [
-        "patch",
-        "digest",
-        "pinDigest"
+      description: 'Automerge low-risk stable patch updates and digest refreshes after passing checks',
+      matchUpdateTypes: [
+        'patch',
+        'digest',
+        'pinDigest',
       ],
-      "matchCurrentVersion": "!/^v?0\\./",
-      "automerge": true
+      matchCurrentVersion: '!/^v?0\\./',
+      automerge: true,
     },
     {
-      "description": "Automerge stable minor updates to GitHub Actions after passing checks",
-      "matchManagers": [
-        "github-actions"
+      description: 'Automerge stable minor updates to GitHub Actions after passing checks',
+      matchManagers: [
+        'github-actions',
       ],
-      "matchUpdateTypes": [
-        "minor"
+      matchUpdateTypes: [
+        'minor',
       ],
-      "matchCurrentVersion": "!/^v?0\\./",
-      "automerge": true
+      matchCurrentVersion: '!/^v?0\\./',
+      automerge: true,
     },
     {
-      "description": "Require review for infrastructure tooling and pre-1.0 updates",
-      "matchPackageNames": [
-        "hashicorp/terraform",
-        "ghcr.io/weaveworks/tf-runner",
-        "@bitwarden/cli",
-        "renovatebot/github-action",
-        "tj-actions/changed-files"
+      description: 'Require review for infrastructure tooling and pre-1.0 updates',
+      matchPackageNames: [
+        'hashicorp/terraform',
+        'ghcr.io/weaveworks/tf-runner',
+        '@bitwarden/cli',
+        'renovatebot/github-action',
+        'tj-actions/changed-files',
       ],
-      "automerge": false
+      automerge: false,
     },
     {
-      "description": "Keep Docker digest commit prefix",
-      "matchDatasources": [
-        "docker"
+      description: 'Keep Docker digest commit prefix',
+      matchDatasources: [
+        'docker',
       ],
-      "matchUpdateTypes": [
-        "digest"
+      matchUpdateTypes: [
+        'digest',
       ],
-      "commitMessagePrefix": "📣 "
-    }
-  ]
+      commitMessagePrefix: '📣 ',
+    },
+  ],
 }
