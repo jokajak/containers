@@ -1,11 +1,5 @@
----
-app: bitwarden-cli
-base: false
-semantic_versioning: true
-channels:
-  - name: stable
-    platforms: ["linux/amd64", "linux/arm64"]
-    stable: true
-    tests:
-      enabled: false  # disabled because requires k8s env vars
-      type: cli
+name: "bitwarden-cli"
+version: "2023.9.0-2"
+smoke:
+  - "bw"
+  - "--version"

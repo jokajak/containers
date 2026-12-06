@@ -19,11 +19,7 @@ def load_metadata_file_json(file_path):
         return json.load(f)
 
 def load_metadata_file(file_path):
-    if file_path.endswith(".json"):
-        return load_metadata_file_json(file_path)
-    elif file_path.endswith(".yaml"):
-        return load_metadata_file_yaml(file_path)
-    return None
+    return load_metadata_file_yaml(file_path)
 
 # TODO: remove hard-coded repo owner
 def get_latest_image(name):
@@ -50,28 +46,16 @@ if __name__ == "__main__":
     app_images = []
     for subdir, dirs, files in os.walk("./apps"):
         for file in files:
-            if file != "metadata.yaml" and file != "metadata.json":
+            if file != "metadata.yaml":
                 continue
             meta = load_metadata_file(os.path.join(subdir, file))
-            for channel in meta["channels"]:
-                name = ""
-                if channel.get("stable", False):
-                    name = meta["app"]
-                else:
-                    name = "-".join([meta["app"], channel["name"]])
-                image = {
-                    "name": name,
-                    "channel": channel["name"],
-                    "html_url": ""
-                }
-                gh_data = get_latest_image(name)
-                if gh_data is not None:
-                    image["html_url"] = f"https://github.com/jokajak/containers/pkgs/container/{name}"
-                    image["tags"] = sorted(gh_data["metadata"]["container"]["tags"])
-                if meta["base"]:
-                    base_images.append(image)
-                else:
-                    app_images.append(image)
+            name = meta["name"]
+            image = {"name": name, "html_url": ""}
+            gh_data = get_latest_image(name)
+            if gh_data is not None:
+                image["html_url"] = f"https://github.com/jokajak/containers/pkgs/container/{name}"
+                image["tags"] = sorted(gh_data["metadata"]["container"]["tags"])
+            app_images.append(image)
 
     template = env.get_template("README.md.j2")
     with open("./README.md", "w") as f:

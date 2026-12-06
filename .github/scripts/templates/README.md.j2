@@ -63,10 +63,10 @@ For applications that need to have persistent configuration data the config volu
 
 Each Image will be built with a `rolling` tag, along with tags specific to it's version. Available Images Below
 
-Container | Channel | Image | Latest Tags
---- | --- | --- | ---
+Container | Image | Latest Tags
+--- | --- | ---
 {% for image in app_images | sort(attribute="name") -%}
-[{{ image.name }}]({{ image.html_url }}) | {{ image.channel }} | ghcr.io/jokajak/{{ image.name }} |
+[{{ image.name }}]({{ image.html_url }}) | ghcr.io/jokajak/{{ image.name }} |
 {%- set space = joiner(" ") -%}
 {%- for tag in image.tags -%}
 {{ space() }}![{{ tag }}](https://img.shields.io/badge/{{ tag.replace("-", "--") }}-{% if tag == "latest" %}green{% else %}blue{% endif %}?style=flat-square)
@@ -79,7 +79,7 @@ Container | Channel | Image | Latest Tags
 2. Get familiar with the structure of the repositroy
 3. Find a similar application in the apps directory
 4. Copy & Paste an application and update the directory name
-5. Update `metadata.json`, `Dockerfile`, `ci/latest.sh`, `ci/goss.yaml` and make it suit the application build
+5. Update `metadata.yaml` (`name`, `version`, `smoke`), `Dockerfile` and make it suit the application build; the Dockerfile must pin every component of `version`
 6. Include any additional files if required
 7. Use Taskfile to build and test your image
 
@@ -89,7 +89,7 @@ Container | Channel | Image | Latest Tags
 
 ### Automated tags
 
-Here's an example of how tags are created in the GitHub workflows, be careful with `metadata.json` as it does affect the outcome of how the tags will be created when the application is built.
+Here's an example of how tags are created in the GitHub workflows, the tags are derived from the `version` in `metadata.yaml`: stable semver (`X.Y.Z`) also gets `X.Y` and `X` aliases, anything else (prereleases, revisions such as `2.7.0-2`, composite versions) gets only its exact tag.
 
 | Application | Channel   | Stable  | Base    | Generated Tag               |
 |-------------|-----------|---------|---------|-----------------------------|

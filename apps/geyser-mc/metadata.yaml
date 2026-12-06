@@ -1,11 +1,6 @@
----
-app: geyser-mc
-base: false
-semantic_versioning: true
-channels:
-  - name: stable
-    platforms: ["linux/amd64", "linux/arm64"]
-    stable: true
-    tests:
-      enabled: false # disabled because requires k8s env vars
-      type: cli
+name: "geyser-mc"
+version: "2.7.0-2"
+smoke:
+  - "sh"
+  - "-c"
+  - "test -s /opt/geyser/Geyser-Standalone.jar && test -s /opt/geyser/extensions/GeyserConnect.jar && java -version"

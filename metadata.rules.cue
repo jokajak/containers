@@ -1,20 +1,7 @@
-#Spec: {
-    app:  #AcceptableAppName
-    base: bool
-    semantic_versioning?: bool
-    channels: [...#Channels]
-}
+// Schema for apps/<name>/metadata.yaml. Validated by .github/scripts/apps.py.
 
-#Channels: {
-    name: #AcceptableChannelName
-    platforms: [...#AcceptedPlatforms]
-    stable: bool
-    tests: {
-        enabled: bool
-        type?:   =~"^(cli|web)$"
-    }
+#App: {
+	name:    =~"^[a-z0-9][a-z0-9_-]{0,63}$" // must equal the directory name
+	version: =~"^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$"
+	smoke: [...string] & [_, ...] // argv run inside the image, no credentials
 }
-
-#AcceptableAppName:           string & !="" & =~"^[a-zA-Z0-9_-]+$"
-#AcceptableChannelName:       string & !="" & =~"^[a-zA-Z0-9._-]+$"
-#AcceptedPlatforms:        "linux/amd64" | "linux/arm64"

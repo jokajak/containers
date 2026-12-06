@@ -1,0 +1,6 @@
+name: "cni-plugins"
+version: "1.6.1"
+smoke:
+  - "sh"
+  - "-c"
+  - "test -x /plugins/bridge && test -x /plugins/loopback"

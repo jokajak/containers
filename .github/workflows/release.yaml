@@ -6,11 +6,11 @@ on:
     inputs:
       app:
         type: string
-        description: The name of the app to build
+        description: The app(s) to build, space separated (directory names under apps/)
         required: true
       release:
         type: boolean
-        description: Whether to release the app
+        description: Publish the image after it passes the build
         required: false
         default: false
   pull_request:
@@ -20,12 +20,19 @@ on:
     branches: ["main"]
     paths: ["apps/**"]
 
+# Read-only by default. Write scopes are granted only to the publish job below.
+permissions:
+  contents: read
+
 jobs:
   changed:
     name: Get Changed Apps
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     outputs:
-      apps: ${{ steps.apps.outputs.apps }}
+      matrix: ${{ steps.matrix.outputs.matrix }}
+      count: ${{ steps.matrix.outputs.count }}
     steps:
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -39,42 +46,72 @@ jobs:
           dir_names_max_depth: "1"
           path: apps
 
-      - name: Extract Metadata
-        id: apps
-        working-directory: apps
-        run: |
-          apps="${{ github.event_name == 'workflow_dispatch' && inputs.app || steps.changed-dirs.outputs.all_changed_and_modified_files }}"
-          apps=$(printf "%s/metadata.yaml\n" ${apps})
-          apps=$(yq eval-all --indent=0 --output-format=json "[.]" ${apps})
-          echo "apps=${apps}" >> $GITHUB_OUTPUT
+      - name: Build App Matrix
+        id: matrix
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          APP_INPUT: ${{ inputs.app }}
+          CHANGED_APPS: ${{ steps.changed-dirs.outputs.all_changed_and_modified_files }}
+        run: python3 .github/scripts/apps.py matrix
 
   build:
+    name: Build ${{ matrix.app }}
     needs: changed
-    name: Build ${{ matrix.app.name }}
+    if: ${{ needs.changed.outputs.count != '0' }}
     uses: ./.github/workflows/image-build-action.yaml
     permissions:
       contents: read
-      id-token: write
-      packages: write
     strategy:
-      matrix:
-        app: ${{ fromJSON(needs.changed.outputs.apps) }}
+      matrix: ${{ fromJSON(needs.changed.outputs.matrix) }}
       fail-fast: false
     with:
-      app: ${{ matrix.app.name }}
-      version: ${{ matrix.app.version }}
-      release: ${{ github.event_name == 'workflow_dispatch' && inputs.release || github.event_name == 'push' }}
+      app: ${{ matrix.app }}
+      version: ${{ matrix.version }}
+
+  publish:
+    name: Publish ${{ matrix.app }}
+    needs: [changed, build]
+    if: ${{ needs.changed.outputs.count != '0' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.release)) }}
+    uses: ./.github/workflows/image-publish-action.yaml
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    strategy:
+      matrix: ${{ fromJSON(needs.changed.outputs.matrix) }}
+      fail-fast: false
+    with:
+      app: ${{ matrix.app }}
+      version: ${{ matrix.version }}
 
   status:
-    if: ${{ always() }}
-    needs: build
     name: Build Success
+    if: ${{ always() }}
+    needs: [changed, build, publish]
     runs-on: ubuntu-latest
+    permissions: {}
+    env:
+      CHANGED_RESULT: ${{ needs.changed.result }}
+      BUILD_RESULT: ${{ needs.build.result }}
+      PUBLISH_RESULT: ${{ needs.publish.result }}
+      EXPECT_APPS: ${{ needs.changed.outputs.count != '0' }}
+      EXPECT_PUBLISH: ${{ needs.changed.outputs.count != '0' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.release)) }}
     steps:
-      - name: Any jobs failed?
-        if: ${{ contains(needs.*.result, 'failure') }}
-        run: exit 1
-
-      - name: All jobs passed or skipped?
-        if: ${{ !(contains(needs.*.result, 'failure')) }}
-        run: echo "All jobs passed or skipped" && echo "${{ toJSON(needs.*.result) }}"
+      - name: Check Job Results
+        run: |
+          status=0
+          check() {
+            local name="$1" actual="$2" expected="$3"
+            if [[ "$actual" != "$expected" ]]; then
+              echo "::error::${name} finished with '${actual}', expected '${expected}'"
+              status=1
+            fi
+          }
+          # Anything other than the expected result (failure, cancellation or an
+          # unexpected skip) fails the run.
+          check "Get Changed Apps" "$CHANGED_RESULT" success
+          if [[ "$EXPECT_APPS" == "true" ]]; then expected_build=success; else expected_build=skipped; fi
+          if [[ "$EXPECT_PUBLISH" == "true" ]]; then expected_publish=success; else expected_publish=skipped; fi
+          check "Build" "$BUILD_RESULT" "$expected_build"
+          check "Publish" "$PUBLISH_RESULT" "$expected_publish"
+          exit "$status"
