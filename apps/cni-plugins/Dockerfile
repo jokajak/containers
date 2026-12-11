@@ -1,4 +1,4 @@
-FROM public.ecr.aws/docker/library/alpine:3.19.1
+FROM public.ecr.aws/docker/library/alpine:3.25.0
 
 # Must match apps/cni-plugins/metadata.yaml; checked by .github/scripts/apps.py.
 ARG VERSION=1.6.2
