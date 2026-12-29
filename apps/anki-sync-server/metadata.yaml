@@ -1,0 +1,6 @@
+name: "anki-sync-server"
+version: "26.11"
+smoke:
+  - "sh"
+  - "-c"
+  - "SYNC_USER1=smoke:smoke anki-sync-server & sleep 2 && wget -q -O /dev/null http://127.0.0.1:8080/health"

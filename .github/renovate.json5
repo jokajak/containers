@@ -53,6 +53,13 @@
       "automerge": false
     },
     {
+      "description": "Skip Anki beta releases such as 26.12b1",
+      "matchPackageNames": [
+        "ankitects/anki"
+      ],
+      "allowedVersions": "/^\\d+\\.\\d+(\\.\\d+)?$/"
+    },
+    {
       "description": "Keep Docker digest commit prefix",
       "matchDatasources": [
         "docker"
@@ -61,6 +68,22 @@
         "digest"
       ],
       "commitMessagePrefix": "📣 "
+    }
+  ],
+  "customManagers": [
+    {
+      "description": "Bump Anki in the Dockerfile and metadata.yaml together, since apps.py requires them to match",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^apps/anki-sync-server/(Dockerfile|metadata\\.yaml)$/"
+      ],
+      "matchStrings": [
+        "ARG VERSION=(?<currentValue>\\S+)",
+        "version: \"(?<currentValue>[^\"]+)\""
+      ],
+      "depNameTemplate": "ankitects/anki",
+      "datasourceTemplate": "github-releases",
+      "versioningTemplate": "loose"
     }
   ]
 }
