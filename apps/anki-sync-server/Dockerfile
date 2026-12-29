@@ -10,7 +10,7 @@ RUN cargo install --locked --root /out \
   --git https://github.com/ankitects/anki.git --tag "${VERSION}" \
   anki-sync-server
 
-FROM alpine:3.23
+FROM alpine:3.25
 
 COPY --from=builder /out/bin/anki-sync-server /usr/local/bin/anki-sync-server
 
