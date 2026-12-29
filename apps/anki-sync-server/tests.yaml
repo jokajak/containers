@@ -1,0 +1,17 @@
+schemaVersion: "2.0.0"
+commandTests:
+  - name: Refuses to start without a user
+    command: anki-sync-server
+    expectedOutput: ["SYNC_USER1 env var should be set"]
+fileExistenceTests:
+  - name: Data directory belongs to the service user
+    path: /config
+    shouldExist: true
+    uid: 1000
+    gid: 1000
+metadataTest:
+  user: "1000:1000"
+  exposedPorts: ["8080"]
+  envVars:
+    - key: SYNC_BASE
+      value: /config
