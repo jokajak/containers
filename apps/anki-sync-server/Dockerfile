@@ -1,4 +1,4 @@
-FROM rust:1.99.0-alpine3.23 AS builder
+FROM rust:1.101.0-alpine3.23 AS builder
 
 # Must match apps/anki-sync-server/metadata.yaml; checked by .github/scripts/apps.py.
 ARG VERSION=26.11
